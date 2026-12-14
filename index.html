@@ -71,7 +71,7 @@ button{min-height:40px}
 .add2{min-height:44px}
 details>summary{min-height:36px;display:flex;align-items:center}
 #lk{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
-#lk h1{margin:0}#lk input{max-width:260px;text-align:center;letter-spacing:6px}#lk .nt{color:var(--bad);min-height:22px;margin:0}
+#lk h1{margin:0}#lk input{max-width:260px;text-align:center}#lk .nt{color:var(--bad);min-height:22px;margin:0}
 .nop{display:flex;gap:8px;flex-wrap:wrap;max-width:560px;margin:0 auto 12px}.nop .add,.nop .add2{width:auto;flex:1;padding:8px 14px}.nop .nt{width:100%;color:#444}
 body.pi #inv{display:block;position:fixed;inset:0;overflow:auto;background:#fff;z-index:50;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 @media print{.nop{display:none}body.pi #inv{position:static;overflow:visible;padding:0}}
@@ -88,8 +88,8 @@ body.pi #inv{display:block;position:fixed;inset:0;overflow:auto;background:#fff;
 <button class="add2" id="bj" type="button">💾 نسخة احتياطية كاملة (JSON)</button>
 <button class="add2" id="rj" type="button">📂 استرجاع نسخة</button><input type="file" id="rjf" accept=".json,application/json" hidden>
 <button class="add2" id="rc" type="button" hidden style="color:var(--bad);font-weight:700"></button>
-<label>رقم سري للقفل (أرقام فقط، ٤ إلى ١٢)<input id="pn" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
-<button class="add2" id="ps" type="button">🔒 حفظ الرقم السري</button><button class="add2" id="pr" type="button" hidden>إزالة القفل</button>
+<label>اسم مستخدم جديد<input id="un" type="text" autocomplete="off" autocapitalize="off"></label><label>كلمة مرور جديدة (٤ أحرف على الأقل)<input id="pn" type="password" autocomplete="off"></label>
+<button class="add2" id="ps" type="button">🔒 حفظ اسم المستخدم وكلمة المرور</button><button class="add2" id="pr" type="button" hidden>إرجاع الافتراضي (admin / admin)</button>
 <div class="nt">القفل يمنع الفضول فقط وليس تشفيراً. بياناتك محفوظة في هذا المتصفح وعلى هذا الجهاز فقط، فاحفظ نسخة احتياطية بشكل دوري، وللنقل لجهاز ثاني استخدم «استرجاع نسخة».</div></div></details><div id="ims" class="nt" style="margin:-6px 0 12px" aria-live="polite"></div>
 <div id="sec" hidden></div>
 <div id="ov">
@@ -113,7 +113,7 @@ body.pi #inv{display:block;position:fixed;inset:0;overflow:auto;background:#fff;
 </div>
 </main>
 <div id="inv" dir="rtl"></div>
-<div id="lk"><h1>عواد العود 🔒</h1><div class="nt" style="color:var(--muted)">أدخل الرقم السري</div><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button class="add" id="lkb" type="button" style="width:260px">فتح</button><p class="nt" id="lke"></p></div>
+<div id="lk"><h1>عواد العود 🔒</h1><div class="nt" style="color:var(--muted)">سجّل الدخول</div><input id="lku" type="text" placeholder="اسم المستخدم" autocomplete="off" autocapitalize="off" style="width:260px"><input id="lkp" type="password" placeholder="كلمة المرور" autocomplete="off" style="width:260px"><button class="add" id="lkb" type="button" style="width:260px">فتح</button><p class="nt" id="lke"></p></div>
 <script>
 var KEY="orders_v1",orders=[];
 try{orders=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){orders=[]}
@@ -314,20 +314,19 @@ var BK="backup_v1";function bkNote(){var t=0;try{t=Number(localStorage.getItem(B
  else if(d>=7)$("ims").textContent="⚠ آخر نسخة احتياطية قبل "+d+" يوم. صدّر نسخة جديدة.";}
 (function(){var b=$("xl");b.hidden=false;b.onclick=function(){if(window.XLSX){xl(dl);try{localStorage.setItem(BK,String(Date.now()))}catch(e){}$("ims").textContent="تم التصدير وتحديث النسخة الاحتياطية"}else b.textContent="التصدير يحتاج اتصالاً بالإنترنت"}})();
 
-var PK="pin_v1",pend=null,hid=0;
-function nd(v){return String(v).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632})}
-function ph(p){var h=5381,t="awd|"+nd(p).trim();for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
-function hasPin(){try{return!!localStorage.getItem(PK)}catch(e){return false}}
-function lockUI(){$("pr").hidden=!hasPin();$("ps").textContent=hasPin()?"🔒 تغيير الرقم السري":"🔒 حفظ الرقم السري"}
-function lock(){if(!hasPin())return;$("lk").style.display="flex";$("lkp").value="";$("lke").textContent="";setTimeout(function(){$("lkp").focus()},50)}
-function unlock(){var ok=false;try{ok=ph($("lkp").value)==localStorage.getItem(PK)}catch(e){}
- if(ok){$("lk").style.display="none";$("lkp").value=""}else{$("lke").textContent="الرقم غير صحيح";$("lkp").value=""}}
-$("lkb").onclick=unlock;$("lkp").addEventListener("keydown",function(e){if(e.key=="Enter")unlock()});
-$("ps").onclick=function(){var v=nd($("pn").value).trim();
- if(!/^\d{4,12}$/.test(v)){$("ims").textContent="الرقم السري أرقام فقط (من ٤ إلى ١٢ رقم)";return}
- try{localStorage.setItem(PK,ph(v));$("ims").textContent="تم حفظ الرقم السري، سيُطلب عند فتح الصفحة"}catch(e){$("ims").textContent="تعذّر الحفظ في هذا المتصفح"}
- $("pn").value="";lockUI()};
-$("pr").onclick=function(){try{localStorage.removeItem(PK)}catch(e){}$("ims").textContent="تمت إزالة القفل";lockUI()};
+var PK="cred_v1",pend=null,hid=0;
+function ph(u,p){var h=5381,t="awd|"+String(u).trim().toLowerCase()+"|"+String(p);for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)}
+function cred(){try{return localStorage.getItem(PK)||ph("admin","admin")}catch(e){return ph("admin","admin")}}
+function custom(){try{return!!localStorage.getItem(PK)}catch(e){return false}}
+function lockUI(){$("pr").hidden=!custom();$("ps").textContent="🔒 حفظ اسم المستخدم وكلمة المرور"}
+function lock(){$("lk").style.display="flex";$("lku").value="";$("lkp").value="";$("lke").textContent="";setTimeout(function(){$("lku").focus()},50)}
+function unlock(){if(ph($("lku").value,$("lkp").value)==cred()){$("lk").style.display="none";$("lku").value="";$("lkp").value=""}else{$("lke").textContent="اسم المستخدم أو كلمة المرور غير صحيحة";$("lkp").value=""}}
+$("lkb").onclick=unlock;$("lku").addEventListener("keydown",function(e){if(e.key=="Enter")$("lkp").focus()});$("lkp").addEventListener("keydown",function(e){if(e.key=="Enter")unlock()});
+$("ps").onclick=function(){var u=$("un").value.trim(),v=$("pn").value;
+ if(u.length<3||v.length<4){$("ims").textContent="اسم المستخدم ٣ أحرف على الأقل وكلمة المرور ٤ أحرف على الأقل";return}
+ try{localStorage.setItem(PK,ph(u,v));$("ims").textContent="تم الحفظ، استخدمها في الدخول القادم"}catch(e){$("ims").textContent="تعذّر الحفظ في هذا المتصفح"}
+ $("un").value="";$("pn").value="";lockUI()};
+$("pr").onclick=function(){try{localStorage.removeItem(PK)}catch(e){}$("ims").textContent="رجع الدخول الافتراضي: admin / admin";lockUI()};
 document.addEventListener("visibilitychange",function(){if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>3e5)lock()});
 $("bj").onclick=function(){var d=JSON.stringify({v:1,app:"awad",at:new Date().toISOString(),orders:orders,data:D});
  dl.save({filename:"awad-oud-backup-"+today()+".json",type:"application/json",data:new TextEncoder().encode(d)}).then(function(){
